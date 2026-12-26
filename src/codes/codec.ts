@@ -94,7 +94,9 @@ export type VerifyResult =
   | { valid: true; amount: number; nonce: number; code: string }
   | { valid: false; reason: "format" | "signature"; code: string };
 
-export async function verifyCode(secret: string, input: string): Promise<VerifyResult> {
+/** Check a code against one secret, or against a list of secrets (current first, then older ones). */
+export async function verifyCode(secret: string | string[], input: string): Promise<VerifyResult> {
+  const secrets = Array.isArray(secret) ? secret : [secret];
   const data = normalizeCode(input);
   if (data.length !== DATA_CHARS) return { valid: false, reason: "format", code: input };
   const amount = charsToValue(data.slice(0, 4));
@@ -102,9 +104,11 @@ export async function verifyCode(secret: string, input: string): Promise<VerifyR
   const tag = charsToValue(data.slice(8, 12));
   if (amount === null || nonce === null || tag === null) return { valid: false, reason: "format", code: input };
   if (amount < 1) return { valid: false, reason: "signature", code: format(data) };
-  const expected = await hmacTag(secret, amount, nonce);
-  if (expected !== tag) return { valid: false, reason: "signature", code: format(data) };
-  return { valid: true, amount, nonce, code: format(data) };
+  for (const s of secrets) {
+    const expected = await hmacTag(s, amount, nonce);
+    if (expected === tag) return { valid: true, amount, nonce, code: format(data) };
+  }
+  return { valid: false, reason: "signature", code: format(data) };
 }
 
 /** Progressively format text for the code input box, e.g. "GMN-0A1B-". */

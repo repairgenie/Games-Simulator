@@ -4,7 +4,9 @@ import { BALANCE } from "../balance";
 import { MINES, SPAWN, findPath, pixelToTile, tileCenter, walkable } from "../world/map";
 import { fullMine, tickMines, type MineMap } from "../systems/mines";
 
-export const SAVE_KEY = "goldminer.save.v1";
+export const SAVE_KEY = "goldmaster.save.v1";
+/** Save key used before the Gold Master rename. Read once, then moved to SAVE_KEY. */
+export const LEGACY_SAVE_KEY = "goldminer.save.v1";
 
 export type Facing = "down" | "up" | "left" | "right";
 
@@ -99,8 +101,13 @@ export function defaultSave(now: number): SaveV1 {
 export function loadSave(now: number, storage: Storage | null = safeStorage()): SaveV1 | null {
   if (!storage) return null;
   let raw: string | null = null;
+  let fromLegacyKey = false;
   try {
     raw = storage.getItem(SAVE_KEY);
+    if (!raw) {
+      raw = storage.getItem(LEGACY_SAVE_KEY);
+      fromLegacyKey = raw !== null;
+    }
   } catch {
     return null;
   }
@@ -150,6 +157,15 @@ export function loadSave(now: number, storage: Storage | null = safeStorage()): 
       codeHistory: Array.isArray(data.codeHistory) ? data.codeHistory : [],
       sales: Array.isArray(data.sales) ? data.sales : [],
     };
+    if (fromLegacyKey) {
+      // Move the old save to the new key so the player keeps their progress.
+      try {
+        storage.setItem(SAVE_KEY, JSON.stringify(save));
+        storage.removeItem(LEGACY_SAVE_KEY);
+      } catch {
+        // ignore
+      }
+    }
     return save;
   } catch {
     return null;
@@ -169,6 +185,7 @@ export function clearSave(storage: Storage | null = safeStorage()): void {
   if (!storage) return;
   try {
     storage.removeItem(SAVE_KEY);
+    storage.removeItem(LEGACY_SAVE_KEY);
   } catch {
     // ignore
   }

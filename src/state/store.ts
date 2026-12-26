@@ -3,7 +3,7 @@
 import { create } from "zustand";
 import { BALANCE } from "../balance";
 import { verifyCode } from "../codes/codec";
-import { gameSecret } from "../codes/secret";
+import { gameSecrets } from "../codes/secret";
 import { rollLoad, takeGold, tickMines, type MineMap } from "../systems/mines";
 import {
   clearSave,
@@ -220,7 +220,7 @@ export const useGame = create<StoreState>((set, get) => ({
   },
 
   async redeemCode(input, now) {
-    const res = await verifyCode(gameSecret(), input);
+    const res = await verifyCode(gameSecrets(), input);
     if (!res.valid) {
       return {
         ok: false,

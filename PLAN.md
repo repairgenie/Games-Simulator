@@ -116,7 +116,7 @@ If the player enters a building, the character stops at the door and the mining 
 
 ### Save data
 
-Saved to `localStorage` under `goldminer.save.v1`, on every important change and every 10 s.
+Saved to `localStorage` under `goldmaster.save.v1`, on every important change and every 10 s.
 
 ```ts
 type SaveV1 = {
@@ -452,7 +452,7 @@ Built and checked:
 - World: 150×110 tile overworld (town in the center, forests, rocky downs, a lake, dirt roads), 16 mines spread across the map, Bank and Games House buildings, click-to-move (A*) and WASD/arrow keys, Canvas 2D art. Old saves with a player inside a solid tile are moved back to town on load.
 - Mining loop: walk to mine, 10 s mining, 315–385 gold load, walk to bank, sell at $55 per gold, repeat until the mine is empty. Tested in `tests/world.test.ts`.
 - Mines: 50,000 gold cap per mine, 30-minute refill, 12 refill slots with a queue, offline catch-up on load. Tested in `tests/mines.test.ts`.
-- Save: `localStorage` under `goldminer.save.v1`, saves every 10 s and on every money change, reset button in Settings.
+- Save: `localStorage` under `goldmaster.save.v1`, saves every 10 s and on every money change, reset button in Settings.
 - Codes: `GMN-XXXX-XXXX-XXXX` signed codes, separate generator at `/generator.html`, redeem panel, one-time use. Tested in `tests/codec.test.ts`.
 - Games House: 3×3 grid, page logic in `src/games/registry.ts`, 2 live games and 7 "Coming soon" cards.
 - Claw machine 3D (Three.js): cabinet, gantry, 3-prong claw, prize pile, chute, drag or button aiming with a 20 s timer, drop / close / lift / travel / release animation, 3 difficulty settings. Simulator: `npm run sim:claw`.

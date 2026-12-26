@@ -34,6 +34,20 @@ describe("gift codes", () => {
     if (!v.valid) expect(v.reason).toBe("signature");
   });
 
+  it("accepts a code made with an old secret from a list of secrets", async () => {
+    const oldCode = await generateCode("goldminer-dev-secret", 25_000);
+    const newCode = await generateCode("goldmaster-dev-secret", 7_500);
+    const secrets = ["goldmaster-dev-secret", "goldminer-dev-secret"];
+    const vOld = await verifyCode(secrets, oldCode.code);
+    expect(vOld.valid).toBe(true);
+    if (vOld.valid) expect(vOld.amount).toBe(25_000);
+    const vNew = await verifyCode(secrets, newCode.code);
+    expect(vNew.valid).toBe(true);
+    // A code from an unrelated secret is still rejected.
+    const vBad = await verifyCode(secrets, (await generateCode(SECRET2, 100)).code);
+    expect(vBad.valid).toBe(false);
+  });
+
   it("rejects a tampered amount", async () => {
     const g = await generateCode(SECRET, 1_000);
     // Flip the amount field to a nearby value.

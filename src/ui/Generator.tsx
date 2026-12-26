@@ -4,8 +4,11 @@ import { BALANCE } from "../balance";
 import { gameSecret } from "../codes/secret";
 import { generateCode, verifyCode, type GeneratedCode } from "../codes/codec";
 
-const SECRET_KEY = "goldminer.generator.secret";
-const HISTORY_KEY = "goldminer.generator.history.v1";
+const SECRET_KEY = "goldmaster.generator.secret";
+const HISTORY_KEY = "goldmaster.generator.history.v1";
+// Keys used before the Gold Master rename. Read once, then moved to the new keys.
+const LEGACY_SECRET_KEY = "goldminer.generator.secret";
+const LEGACY_HISTORY_KEY = "goldminer.generator.history.v1";
 const MAX_HISTORY = 500;
 const PRESETS = [1_000, 10_000, 50_000, 100_000, 250_000];
 
@@ -17,12 +20,41 @@ interface HistoryItem {
 
 function loadHistory(): HistoryItem[] {
   try {
-    const raw = localStorage.getItem(HISTORY_KEY);
+    let raw = localStorage.getItem(HISTORY_KEY);
+    let legacy = false;
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_HISTORY_KEY);
+      legacy = raw !== null;
+    }
     if (!raw) return [];
     const data = JSON.parse(raw);
-    return Array.isArray(data) ? data : [];
+    const items = Array.isArray(data) ? data : [];
+    if (legacy) {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(items.slice(0, MAX_HISTORY)));
+      localStorage.removeItem(LEGACY_HISTORY_KEY);
+    }
+    return items;
   } catch {
     return [];
+  }
+}
+
+const LEGACY_DEFAULT_SECRET = "goldminer-dev-secret";
+
+function loadSecret(): string {
+  try {
+    const old = localStorage.getItem(LEGACY_SECRET_KEY);
+    const stored = localStorage.getItem(SECRET_KEY) ?? old;
+    if (old !== null) localStorage.removeItem(LEGACY_SECRET_KEY);
+    if (stored) {
+      // The old built-in default moves to the new default secret.
+      const secret = stored === LEGACY_DEFAULT_SECRET ? gameSecret() : stored;
+      localStorage.setItem(SECRET_KEY, secret);
+      return secret;
+    }
+    return gameSecret();
+  } catch {
+    return gameSecret();
   }
 }
 
@@ -35,13 +67,7 @@ function saveHistory(items: HistoryItem[]): void {
 }
 
 export function Generator() {
-  const [secret, setSecret] = useState(() => {
-    try {
-      return localStorage.getItem(SECRET_KEY) || gameSecret();
-    } catch {
-      return gameSecret();
-    }
-  });
+  const [secret, setSecret] = useState(loadSecret);
   const [showSecret, setShowSecret] = useState(false);
   const [amount, setAmount] = useState(10_000);
   const [amountText, setAmountText] = useState("10000");
@@ -136,7 +162,7 @@ export function Generator() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `goldminer-codes-${Date.now()}.csv`;
+    a.download = `goldmaster-codes-${Date.now()}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
