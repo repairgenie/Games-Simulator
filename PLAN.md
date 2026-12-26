@@ -1,4 +1,4 @@
-# Gold Miner RPG — Build Plan
+# Gold Master — Build Plan
 
 A browser game in three parts:
 
@@ -345,7 +345,7 @@ A 5-reel, 3-row video slot that plays like a real casino slot machine.
 Why this split: the 2D RPG world and the 3D claw need different renderers. The world uses a small Canvas 2D renderer with no extra library. The claw machine uses Three.js. React overlays sit on top of both and share the same state store.
 
 ```
-gold-miner/
+goldmaster/
 ├─ index.html                  game entry
 ├─ generator.html              code generator entry (separate app)
 ├─ vite.config.ts

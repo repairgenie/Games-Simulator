@@ -1,4 +1,4 @@
-// All tunable numbers for Gold Miner RPG live here.
+// All tunable numbers for Gold Master live here.
 
 export const BALANCE = {
   startCash: 0,

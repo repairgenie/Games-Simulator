@@ -5,7 +5,7 @@ import { useGame, fmtMoney } from "../state/store";
 
 const PAGE_STYLE: Record<string, { name: string; tagline: string }> = {
   claw: {
-    name: "Gold Miner RPG",
+    name: "Gold Master",
     tagline: "Mine it. Bank it. Spend it at the Games House.",
   },
 };

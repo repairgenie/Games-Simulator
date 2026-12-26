@@ -165,7 +165,7 @@ export function Generator() {
   return (
     <div className="gen-page">
       <header className="gen-head">
-        <h1>🎟️ Gold Miner RPG — Code Generator</h1>
+        <h1>🎟️ Gold Master — Code Generator</h1>
         <p className="muted">
           This is a separate tool. It makes gift codes for the game. Keep it out of players' hands. Amounts go up to{" "}
           {`$${BALANCE.codes.maxAmount.toLocaleString("en-US")}`}.
